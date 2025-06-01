@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef } from "react";
 import React from "react";
 import segitiga from "../assets/svgs/SegitigaSidebarKecil.svg";
-import Icon from "../assets/svgs/IconTelkomSchool.svg";
+import Icon from "../assets/svgs/LogoBukuTamu.svg";
 import Daftar from "../assets/svgs/logoDaftarTamu.svg";
 import { FaTelegramPlane } from "react-icons/fa";
 import Orang from "../assets/svgs/LogoPengguna.svg";
@@ -40,55 +40,42 @@ function page() {
     <>
       <div className="bg-[#EBEAF2] w-[1280px] h-[720px] mx-auto overflow-hidden">
         <div className="flex h-full">
-          <nav
-            className="bg-[#BA272D] px-7 h-full"
-            style={{ borderRadius: "0px 20px 20px 0px" }}
-          >
-            <Image
-              src={Icon}
-              alt=""
-              width={50}
-              className="absolute mt-[40px] ml-[-27px]"
-            />
-            <Image
-              src={segitiga}
-              alt=""
-              className="absolute mt-[40px] ml-[-27px]"
-            />
-            <div className="absolute mt-[150px]">
-              <Link href="/dashboard">
-                <div className="ml-[-22px] rounded-lg hover:bg-[#9C0006] p-[7px]">
-                  <Image src={Home} alt="Home" width={30} />
-                </div>
-              </Link>
-              <Link href="daftaradmin">
-                <div className="ml-[-22px] rounded-lg mt-3 hover:bg-[#9C0006] p-[7px]">
-                  <Image src={Daftar} alt="Home" width={30} />
-                </div>
-              </Link>
-
-              <div className="ml-[-22px] rounded-lg mt-3 bg-[#9C0006] p-[7px]">
-                <Image src={statistik} alt="Home" width={30} />
+          <nav className='bg-[#BA272D] px-7 py-[359.9px]' style={{ borderRadius: "0px 20px 20px 0px" }}>
+          <Image src={Icon} alt='' width={80} className='absolute mt-[-230px] ml-[-38px]' />
+          <Image src={segitiga} alt='' className='absolute mt-[-300px] ml-[-27px]' />
+          <div className='absolute'>
+            <Link href='/dashboard'>
+              <div className='ml-[-22px] rounded-lg mt-[-160px] hover:bg-[#9C0006] p-[7px]'>
+                <Image src={Home} alt='Home' width={30} />
               </div>
-
-              <Link href="/aksespengguna">
-                <div className="ml-[-22px] rounded-lg mt-3 hover:bg-[#9C0006] p-[7px]">
-                  <Image src={Orang} alt="Home" width={30} />
-                </div>
-              </Link>
-
-              <Link href="/akuntelegram">
+            </Link>
+            <Link href='/daftaradmin'>
+              <div className='ml-[-22px] rounded-lg mt-3 hover:bg-[#9C0006] p-[7px]'>
+                <Image src={Daftar} alt='Daftar' width={30} />
+              </div>
+            </Link>
+            <Link href='/statistik'>
+              <div className='ml-[-22px] rounded-lg mt-3 bg-[#9C0006] p-[7px]'>
+                <Image src={statistik} alt='Statistik' width={30} />
+              </div>
+            </Link>
+            <Link href='/aksespengguna'>
+              <div className='ml-[-22px] rounded-lg mt-3 hover:bg-[#9C0006] p-[7px]'>
+                <Image src={Orang} alt='Akses Pengguna' width={30} />
+              </div>
+            </Link>
+            <Link href="/akuntelegram">
               <div className='ml-[-20px]  text-[#d28c8f] text-2xl rounded-lg mt-3 hover:bg-[#9C0006] p-[8px]'>
               <FaTelegramPlane/>
               </div>
-              </Link>
-              <Link href="/staf">
-                <div className="ml-[-22px] rounded-lg mt-3 hover:bg-[#9C0006] p-[7px]">
-                  <Image src={keluar} alt="keluar" width={30} />
-                </div>
-              </Link>
-            </div>
-          </nav>
+            </Link>
+            <Link href='/login2'>
+              <div className='ml-[-22px] rounded-lg mt-3 hover:bg-[#9C0006] p-[7px]'>
+                <Image src={keluar} alt='Keluar' width={30} />
+              </div>
+            </Link>
+          </div>
+        </nav>
           <div className="flex-1">
             <div className="flex justify-between px-8 mt-6">
               <Link href="/dashboard">
@@ -99,10 +86,6 @@ function page() {
                   </span>
                 </p>
               </Link>
-              <p className="text-[25px] flex items-center">
-                <FaRegUserCircle />
-                <span className="text-base ml-2 font-semibold">admin lobi</span>
-              </p>
             </div>
             <div className="mt-4 px-4">
               <PieChartComponent />

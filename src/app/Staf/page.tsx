@@ -235,14 +235,14 @@ function Page() {
     
     fetchTeacherData();
     
-    // Gunakan setTimeout recursive daripada setInterval untuk mencegah overlapping calls
+    // Ganti dari setiap menit menjadi setiap 24 jam
     let timer: NodeJS.Timeout;
     
     const scheduleNextUpdate = () => {
       timer = setTimeout(async () => {
         await setAllTeachersPresent();
         scheduleNextUpdate(); // Schedule next update after current one completes
-      }, 60000); // 60000 ms = 1 menit
+      }, 86400000); // 86400000 ms = 24 jam
     };
     
     scheduleNextUpdate(); // Start the cycle
@@ -916,7 +916,7 @@ const setAllTeachersPresent = async () => {
             <div>
               <strong className="font-bold">Mode Otomatis Aktif!</strong>
               <span className="block sm:inline ml-1">
-                Sistem akan mengatur semua guru hadir secara otomatis setiap menit.
+                Sistem akan mengatur semua guru hadir secara otomatis setiap 24 jam.
               </span>
             </div>
             <div className="animate-pulse">

@@ -1,6 +1,6 @@
 "use client"
 import React, { useState, useEffect } from "react";
-import TelkomPutih from "../assets/images/IconSchool.png";
+import TelkomPutih from "../assets/svgs/LogoBukuTamu.svg";
 import Image from "next/image";
 import Stelker from "../assets/images/Stelker.png";
 import Background from "../assets/images/Background.png";
@@ -31,7 +31,7 @@ function page() {
       <div className="absolute inset-0 bg-gradient-to-b from-[#c5192d] to-transparent z-5"></div>
 
       <div className="relative z-10 pt-5">
-        <Image src={TelkomPutih} alt="TS" width={200} className="ml-2" />
+         <Image alt="Icon" src={TelkomPutih}  height={135} width={135}/>
         
         <div className="relative flex justify-center mt-36">
           <div>

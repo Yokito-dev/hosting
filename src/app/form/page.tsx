@@ -277,8 +277,8 @@ useEffect(() => {
       if (!formData.nama_tamu.trim()) {
         throw new Error("Nama tidak boleh kosong");
       }
-      if (!formData.nomor_telepon.trim() || formData.nomor_telepon.length < 10) {
-        throw new Error("Nomor telepon tidak valid (minimal 10 digit)");
+      if (!formData.nomor_telepon.startsWith('08') || formData.nomor_telepon.length < 10) {
+        throw new Error("Nomor telepon tidak valid (harus diawali dengan 08 dan minimal 10 digit)");
       }
       const isFormValid = Object.values(formData).every(
         (value) => value.trim() !== ""
@@ -382,8 +382,7 @@ Ada pengunjung yang ingin menemui Anda:
     }
   };
 
-  // Add missing handleChange function that updates formData and handles unit selection
-  // Fix 3: Improve handleChange to handle new units
+  // Update the handleChange function with auto-selection for Kepala Sekolah
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     
@@ -409,6 +408,7 @@ Ada pengunjung yang ingin menemui Anda:
     
     // Ketika tujuan (unit) berubah, perbarui daftarGuru dengan guru list untuk unit tersebut
     if (name === 'tujuan') {
+      // Reset nama yang dikunjungi first
       setFormData(prev => ({
         ...prev,
         nama_yang_dikunjungi: '' // Reset selected guru ketika unit berubah
@@ -421,6 +421,30 @@ Ada pengunjung yang ingin menemui Anda:
         if (guruPerUnit[value]) {
           console.log(`Ditemukan ${guruPerUnit[value].length} guru untuk unit ${value}`);
           setDaftarGuru(guruPerUnit[value]);
+          
+          // Auto-select Muhammad Saad for Kepala Sekolah unit
+          if (value === "Kepala Sekolah") {
+            const kepalaNama = "MUHAMMAD SAAD, S.Pd., M.P.d.";
+            const status = guruStatus[kepalaNama] || 'present';
+            
+            // Only auto-select if available
+            if (status === 'present') {
+              setTimeout(() => {
+                setFormData(prev => ({
+                  ...prev,
+                  nama_yang_dikunjungi: kepalaNama
+                }));
+              }, 100); // Small delay to ensure daftarGuru is updated first
+            } else {
+              // Show notification that the kepala sekolah is not available
+              const statusMsg = status === 'sick' ? 'sedang sakit' : 
+                              `sedang izin${guruReasons[kepalaNama] ? ': ' + guruReasons[kepalaNama] : ''}`;
+              
+              setErrorMsg(`Kepala Sekolah (${kepalaNama}) ${statusMsg} dan tidak dapat dikunjungi saat ini.`);
+              setShowNotification(true);
+              setTimeout(() => setShowNotification(false), 3000);
+            }
+          }
         } else {
           console.log(`Tidak ada guru untuk unit ${value}`);
           setDaftarGuru([]);
@@ -671,10 +695,18 @@ Ada pengunjung yang ingin menemui Anda:
                         <input
                           name="nomor_identitas"
                           id="nomor_identitas"
-                          placeholder={formData.kartu_identitas ? "Masukkan nomor identitas ..." : "Pilih Kartu Identitas Terlebih dahulu"}
+                          placeholder={formData.kartu_identitas ? "Masukkan nomor identitas (hanya angka)..." : "Pilih Kartu Identitas Terlebih dahulu"}
                           className={getInputClass("nomor_identitas")}
                           value={formData.nomor_identitas}
-                          onChange={handleChange}
+                          onChange={(e) => {
+                            // Only allow numeric characters
+                            const numericValue = e.target.value.replace(/\D/g, '');
+                            
+                            setFormData(prev => ({
+                              ...prev, 
+                              nomor_identitas: numericValue
+                            }));
+                          }}
                           onFocus={() => handleFocus("nomor_identitas")}
                           onBlur={() => handleBlur("nomor_identitas")}
                           disabled={!formData.kartu_identitas}
@@ -690,13 +722,34 @@ Ada pengunjung yang ingin menemui Anda:
                           Nomor Telepon
                         </label>
                         <input
-                          type="text"
+                          type="tel"
                           name="nomor_telepon"
                           id="nomor_telepon"
-                          placeholder="08.."
+                          placeholder="08..."
                           className={getInputClass("nomor_telepon")}
                           value={formData.nomor_telepon}
-                          onChange={handleChange}
+                          onChange={(e) => {
+                            // Only allow numeric characters & enforce 08 prefix
+                            const numericValue = e.target.value.replace(/\D/g, '');
+                            
+                            // Special case for first input
+                            if (numericValue === '') {
+                              setFormData(prev => ({...prev, nomor_telepon: ''}));
+                              return;
+                            }
+                            
+                            // Force starting with 0
+                            if (!numericValue.startsWith('0')) {
+                              return;
+                            }
+                            
+                            // Force second digit to be 8 if length >= 2
+                            if (numericValue.length >= 2 && numericValue.charAt(1) !== '8') {
+                              return;
+                            }
+                            
+                            setFormData(prev => ({...prev, nomor_telepon: numericValue}));
+                          }}
                           onFocus={() => handleFocus("nomor_telepon")}
                           onBlur={() => handleBlur("nomor_telepon")}
                           maxLength={13}

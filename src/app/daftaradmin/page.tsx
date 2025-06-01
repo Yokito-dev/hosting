@@ -5,14 +5,13 @@ import Image from 'next/image';
 import { MdOutlineKeyboardArrowLeft } from "react-icons/md";
 import Link from 'next/link';
 import segitiga from '../assets/svgs/SegitigaSidebarKecil.svg';
-import Icon from '../assets/svgs/IconTelkomSchool.svg';
+import Icon from '../assets/svgs/LogoBukuTamu.svg';
 import Daftar from '../assets/svgs/IconDaftarAktif.svg';
 import Orang from '../assets/svgs/LogoPengguna.svg';
 import statistik from '../assets/svgs/LogoStatistik.svg';
-import { FaTelegramPlane } from "react-icons/fa";
+import { FaTelegramPlane, FaTrash, FaEdit } from "react-icons/fa";
 import keluar from '../assets/svgs/LogoKeluar.svg';
 import Home from '../assets/svgs/LogoHomeAbu.svg';
-import { FaEdit } from "react-icons/fa";
 import { IoMdSearch } from "react-icons/io";
 import Swal from "sweetalert2";
 import { FaFileExcel } from "react-icons/fa";
@@ -30,7 +29,7 @@ interface Tamu {
   nomor_telepon: string;
   status: string;
   created_at: Date;
-  unit?: string; // Akan digunakan sebagai tujuan
+  unit?: string;
 }
 
 interface TujuanData {
@@ -45,33 +44,27 @@ function Page() {
   const [activeTujuan, setActiveTujuan] = useState<string>('semua');
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [availableTujuan, setAvailableTujuan] = useState<string[]>([]);
-  // Tambahkan state untuk status yang sudah diatur
   const [savedStatuses, setSavedStatuses] = useState<Record<string, string>>({});
 
   // Fungsi untuk mengambil data tujuan dari API guru-telegram-ids
   useEffect(() => {
     const fetchTujuan = async () => {
       try {
-        // Coba ambil dari localStorage terlebih dahulu
         const savedTujuan = localStorage.getItem('unitOptions');
         if (savedTujuan) {
-          setAvailableTujuan(JSON.parse(savedTujuan));
+          const parsedTujuan = JSON.parse(savedTujuan);
+          setAvailableTujuan(parsedTujuan);
         } else {
-          // Jika tidak ada di localStorage, ambil dari API
           const response = await axios.get("http://127.0.0.1:8000/api/guru-telegram-ids");
           if (response.data && Array.isArray(response.data)) {
-            // Ekstrak tujuan yang unik dari data guru
             const uniqueTujuan = [...new Set(response.data.map((item: any) => item.unit || ''))];
-            // Filter out empty strings
             const filteredTujuan = uniqueTujuan.filter(tujuan => tujuan !== '');
             setAvailableTujuan(filteredTujuan);
-            // Simpan ke localStorage untuk penggunaan berikutnya
             localStorage.setItem('unitOptions', JSON.stringify(filteredTujuan));
           }
         }
       } catch (error) {
         console.error("Error fetching tujuan:", error);
-        // Gunakan tujuan default jika gagal
         const defaultTujuan = [
           "Kepala Sekolah",
           "Perf. QMR",
@@ -95,32 +88,24 @@ function Page() {
     const fetchData = async () => {
       try {
         setIsLoading(true);
-        // Mengambil semua data dari API form-submissions
         const response = await axios.get("http://127.0.0.1:8000/api/form-submissions");
         
-        // Ambil status tersimpan dari localStorage
         const savedStates = JSON.parse(localStorage.getItem('savedStatuses') || '{}');
         setSavedStatuses(savedStates);
         
         if (response.data && Array.isArray(response.data)) {
-          // Urutkan data berdasarkan tanggal terbaru
           const sortedData = response.data.sort((a: any, b: any) => {
             return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
           });
           
-          // Proses data untuk memastikan tujuan konsisten dan menerapkan status tersimpan
           const processedData = sortedData.map((item: Tamu) => {
-            // Terapkan status tersimpan jika ada
             if (savedStates[item.id.toString()]) {
               item.status = savedStates[item.id.toString()];
             }
 
-            // Jika unit ada dan bukan 'Lainnya', gunakan unit sebagai tujuan
             if (item.unit && item.unit !== 'Lainnya') {
               item.tujuan = item.unit;
-            } 
-            // Jika tidak, coba cocokkan tujuan dengan unit yang tersedia
-            else {
+            } else {
               const matchedUnit = availableTujuan.find(unit => 
                 item.tujuan.toLowerCase().includes(unit.toLowerCase())
               );
@@ -134,11 +119,9 @@ function Page() {
           
           setData(processedData);
           
-          // Ekstrak tujuan-tujuan yang unik dan hitung jumlah data per tujuan
           const tujuanCounts: Record<string, number> = {};
           let totalCount = 0;
           
-          // Inisialisasi semua tujuan yang tersedia dengan jumlah 0
           availableTujuan.forEach(tujuan => {
             tujuanCounts[tujuan] = 0;
           });
@@ -151,13 +134,11 @@ function Page() {
             }
           });
           
-          // Konversi ke array untuk ditampilkan
           const tujuanArray: TujuanData[] = Object.keys(tujuanCounts).map(tujuan => ({
             tujuan,
             count: tujuanCounts[tujuan]
           }));
           
-          // Tambahkan opsi "Semua" di awal
           tujuanArray.unshift({
             tujuan: 'semua',
             count: totalCount
@@ -184,15 +165,16 @@ function Page() {
       }
     };
 
-    fetchData();
-  }, [availableTujuan]); // Tambahkan availableTujuan sebagai dependency
+    // Only fetch data when availableTujuan is ready
+    if (availableTujuan.length > 0) {
+      fetchData();
+    }
+  }, [availableTujuan]);
 
   // Filter data berdasarkan tujuan yang aktif dan kata kunci pencarian
   const filteredData = data.filter(tamu => {
-    // Filter berdasarkan tujuan
     const tujuanMatch = activeTujuan === 'semua' || tamu.tujuan === activeTujuan;
     
-    // Filter berdasarkan kata kunci pencarian
     const searchMatch = 
       tamu.nama_tamu.toLowerCase().includes(searchTerm.toLowerCase()) ||
       tamu.nama_yang_dikunjungi.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -212,7 +194,6 @@ function Page() {
 
   // Fungsi untuk mengupdate status
   const handleStatusChange = async (id: number, newStatus: string, nama_tamu: string) => {
-    // Pastikan id tidak kosong
     if (!id) {
       Swal.fire({
         title: "Gagal",
@@ -222,8 +203,8 @@ function Page() {
       return;
     }
     
-    // Validasi perubahan dari status Selesai ke Pending
-    if (data.find(item => item.id === id)?.status === "Selesai" && newStatus === "Pending") {
+    const currentItem = data.find(item => item.id === id);
+    if (currentItem?.status === "Selesai" && newStatus === "Pending") {
       Swal.fire({
         title: "Tidak Diizinkan",
         text: "Status 'Selesai' tidak dapat diubah kembali ke 'Pending'",
@@ -232,8 +213,7 @@ function Page() {
       return;
     }
     
-    // Validasi perubahan dari status Batal ke Pending
-    if (data.find(item => item.id === id)?.status === "Batal" && newStatus === "Pending") {
+    if (currentItem?.status === "Batal" && newStatus === "Pending") {
       Swal.fire({
         title: "Tidak Diizinkan",
         text: "Status 'Batal' tidak dapat diubah kembali ke 'Pending'",
@@ -243,18 +223,15 @@ function Page() {
     }
   
     try {
-      // Simpan status di localStorage untuk persistensi
       const savedStates = JSON.parse(localStorage.getItem('savedStatuses') || '{}');
       savedStates[id.toString()] = newStatus;
       localStorage.setItem('savedStatuses', JSON.stringify(savedStates));
       
-      // Update state lokal untuk tracking status
       setSavedStatuses(prev => ({
         ...prev,
         [id.toString()]: newStatus
       }));
       
-      // Update status di state data (untuk UI yang responsif)
       setData((prevData) =>
         prevData.map((item) =>
           item.id === id
@@ -263,7 +240,6 @@ function Page() {
         )
       );
       
-      // Perbaikan URL endpoint - gunakan endpoint yang benar
       const response = await fetch("http://127.0.0.1:8000/api/form-submissions/update-status", {
         method: 'PUT',
         headers: {
@@ -320,7 +296,7 @@ function Page() {
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          const response = await axios.delete(`http://127.0.0.1:8000/api/form-submissions/${id}`);
+          await axios.delete(`http://127.0.0.1:8000/api/form-submissions/${id}`);
 
           Swal.fire({
             title: "Terhapus!",
@@ -353,7 +329,6 @@ function Page() {
   const downloadExcel = () => { 
     const ws = XLSX.utils.json_to_sheet( 
       filteredData.map((item) => {
-        // Format tanggal untuk Excel
         const formattedDate = item.created_at
           ? new Date(item.created_at).toLocaleDateString("id-ID", {
               weekday: "long",
@@ -363,7 +338,6 @@ function Page() {
             })
           : "Tanggal tidak tersedia";
         
-        // Buat objek baru dengan properti yang diinginkan saja
         return {
           nama_tamu: item.nama_tamu,
           instansi: item.instansi,
@@ -374,7 +348,7 @@ function Page() {
           nomor_identitas: item.nomor_identitas,
           nomor_telepon: item.nomor_telepon,
           status: item.status || "Pending",
-          unit: item.unit || "", // Ubah dari "Lainnya" menjadi string kosong
+          unit: item.unit || "",
           tanggal: formattedDate
         };
       })
@@ -389,7 +363,7 @@ function Page() {
     <div className='bg-[#EBEAF2] min-h-screen overflow-hidden'>
       <div className='flex flex-row'>
         <nav className='bg-[#BA272D] px-7 py-[359.9px]' style={{ borderRadius: "0px 20px 20px 0px" }}>
-          <Image src={Icon} alt='' width={50} className='absolute mt-[-300px] ml-[-27px]' />
+          <Image src={Icon} alt='' width={80} className='absolute mt-[-230px] ml-[-38px]' />
           <Image src={segitiga} alt='' className='absolute mt-[-300px] ml-[-27px]' />
           <div className='absolute'>
             <Link href='/dashboard'>
@@ -397,11 +371,9 @@ function Page() {
                 <Image src={Home} alt='Home' width={30} />
               </div>
             </Link>
-            <Link href='daftaradmin'>
-              <div className='ml-[-22px] rounded-lg mt-3 bg-[#9C0006] p-[7px]'>
-                <Image src={Daftar} alt='Daftar' width={30} />
-              </div>
-            </Link>
+            <div className='ml-[-22px] rounded-lg mt-3 bg-[#9C0006] p-[7px]'>
+              <Image src={Daftar} alt='Daftar' width={30} />
+            </div>
             <Link href='/statistik'>
               <div className='ml-[-22px] rounded-lg mt-3 hover:bg-[#9C0006] p-[7px]'>
                 <Image src={statistik} alt='Statistik' width={30} />
@@ -524,24 +496,6 @@ function Page() {
                           <select
                             value={item.status || "Pending"}
                             onChange={(e) => {
-                              // Tidak izinkan perubahan dari Selesai ke Pending
-                              if (item.status === "Selesai" && e.target.value === "Pending") {
-                                Swal.fire({
-                                  title: "Tidak Diizinkan",
-                                  text: "Status 'Selesai' tidak dapat diubah kembali ke 'Pending'",
-                                  icon: "warning",
-                                });
-                                return;
-                              }
-                              // Tidak izinkan perubahan dari Batal ke Pending
-                              if (item.status === "Batal" && e.target.value === "Pending") {
-                                Swal.fire({
-                                  title: "Tidak Diizinkan", 
-                                  text: "Status 'Batal' tidak dapat diubah kembali ke 'Pending'",
-                                  icon: "warning",
-                                });
-                                return;
-                              }
                               handleStatusChange(item.id, e.target.value, item.nama_tamu);
                             }}
                             className="border px-2 py-1 rounded text-xs w-full max-w-[90px]"
@@ -564,19 +518,17 @@ function Page() {
                           </select>
                         </td>
                         <td style={{ padding: "10px", textAlign: "left", fontSize: "0.7rem" }}>
-                          <div className="flex space-x-1">
+                          <div className="flex space-x-2">
                             <Link href={`/editData/${item.id}`}>
-                              <button
-                                className="bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-700 transition duration-200 flex items-center text-xs"
-                              >
-                                <FaEdit className="mr-1" size={10} /> Edit
+                              <button className="text-blue-600 hover:text-blue-900 transition-colors duration-200">
+                                <FaEdit size={16} />
                               </button>
                             </Link>
                             <button
                               onClick={() => handleDelete(item.id, item.nama_tamu)}
-                              className="bg-red-500 text-white px-2 py-1 rounded hover:bg-red-700 transition duration-200 text-xs"
+                              className="text-red-600 hover:text-red-900 transition-colors duration-200"
                             >
-                              Hapus
+                              <FaTrash size={16} />
                             </button>
                           </div>
                         </td>
@@ -584,7 +536,7 @@ function Page() {
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={11} className="text-center py-4 text-sm">
+                      <td colSpan={10} className="text-center py-4 text-sm">
                         {searchTerm ? "Tidak ada data yang sesuai dengan pencarian" : "Tidak ada data yang tersedia"}
                       </td>
                     </tr>

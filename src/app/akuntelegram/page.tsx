@@ -8,7 +8,7 @@ import { FaPlus, FaPen, FaTrash, FaEdit } from "react-icons/fa";
 import Link from "next/link";
 import { FaTelegramPlane } from "react-icons/fa";
 import segitiga from "../assets/svgs/SegitigaSidebarKecil.svg";
-import Icon from "../assets/svgs/IconTelkomSchool.svg";
+import Icon from "../assets/svgs/LogoBukuTamu.svg";
 import Daftar from "../assets/svgs/logoDaftarTamu.svg";
 import Orang from "../assets/svgs/LogoPengguna.svg";
 import statistik from "../assets/svgs/LogoStatistik.svg";
@@ -217,7 +217,7 @@ function Page() {
     <div className='bg-[#EBEAF2] min-h-screen overflow-hidden'>
       <div className='flex flex-row'>
         <nav className='bg-[#BA272D] px-7 py-[359.9px]' style={{ borderRadius: "0px 20px 20px 0px" }}>
-          <Image src={Icon} alt='' width={50} className='absolute mt-[-300px] ml-[-27px]' />
+          <Image src={Icon} alt='' width={80} className='absolute mt-[-230px] ml-[-38px]' />
           <Image src={segitiga} alt='' className='absolute mt-[-300px] ml-[-27px]' />
           <div className='absolute'>
             <Link href='/dashboard'>
@@ -243,7 +243,7 @@ function Page() {
             <div className='ml-[-20px]  text-white text-2xl rounded-lg mt-3 bg-[#9C0006] p-[8px]'>
               <FaTelegramPlane/>
             </div>
-            <Link href='/staf'>
+            <Link href='/login2'>
               <div className='ml-[-22px] rounded-lg mt-3 hover:bg-[#9C0006] p-[7px]'>
                 <Image src={keluar} alt='Keluar' width={30} />
               </div>
@@ -256,7 +256,7 @@ function Page() {
             <Link href='/dashboard'>
               <p className='flex text-[20px] items-center'>
                 <MdOutlineKeyboardArrowLeft />
-                <span className='text-lg font-semibold'>Akun Guru Telegram</span>
+                <span className='text-lg font-semibold'>Akun Telegram Guru</span>
               </p>
             </Link>
             <div className="flex items-center space-x-4 mr-10">

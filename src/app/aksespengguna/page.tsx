@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import segitiga from '../assets/svgs/SegitigaSidebarKecil.svg'
-import Icon from '../assets/svgs/IconTelkomSchool.svg'
+import Icon from '../assets/svgs/LogoBukuTamu.svg'
 import Daftar from '../assets/svgs/logoDaftarTamu.svg'
 import Orang from '../assets/svgs/LogoPenggunaAktif.svg'
 import statistik from '../assets/svgs/LogoStatistik.svg'
@@ -313,7 +313,7 @@ const handleSubmit = async (e: React.FormEvent) => {
       <div className='bg-[#EBEAF2] min-h-screen overflow-hidden'>
       <div className='flex flex-row'>
         <nav className='bg-[#BA272D] px-7 py-[359.9px]' style={{ borderRadius: "0px 20px 20px 0px" }}>
-          <Image src={Icon} alt='' width={50} className='absolute mt-[-300px] ml-[-27px]' />
+          <Image src={Icon} alt='' width={80} className='absolute mt-[-230px] ml-[-38px]' />
           <Image src={segitiga} alt='' className='absolute mt-[-300px] ml-[-27px]' />
           <div className='absolute'>
             <Link href='/dashboard'>
@@ -341,7 +341,7 @@ const handleSubmit = async (e: React.FormEvent) => {
               <FaTelegramPlane/>
               </div>
             </Link>
-            <Link href='/staf'>
+            <Link href='/login2'>
               <div className='ml-[-22px] rounded-lg mt-3 hover:bg-[#9C0006] p-[7px]'>
                 <Image src={keluar} alt='Keluar' width={30} />
               </div>

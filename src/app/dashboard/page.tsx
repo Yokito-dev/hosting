@@ -1,7 +1,8 @@
 'use client'
 import { useState, useEffect, useRef } from "react";
 import Sidebar from '../assets/svgs/DashboardSideBar.svg'
-import TelkomSchool from '../assets/svgs/TelkomSchool.svg'
+import TelkomSchool from '../assets/svgs/LogoBukuTamu.svg'
+import IconBukuTamu from '../assets/svgs/IconBukuTamu.svg'
 import EfekSegitiga from '../assets/svgs/SegitigaSidebar.svg'
 import Image from 'next/image'
 import { IoMdInformationCircleOutline } from "react-icons/io";
@@ -289,7 +290,7 @@ function page() {
             <div className='bg-[#f0f0f4] w-full h-screen overflow-hidden relative'>
                 {/* SIDEBAR - POSISI FIXED */}z
                 <div className='fixed top-0 left-0 h-full w-60 bg-[#BA272D] px-8 pt-24 rounded-r-3xl z-50'>
-                    <Image src={TelkomSchool} alt="TelkomSchool" className="absolute top-[70px] left-1" />
+                    <Image src={TelkomSchool} alt="TelkomSchool" className="absolute top-[70px] ml-4" width={150} height={150}/>
                     {/* MENU */}
                     <div className='mt-20 space-y-6 -z-20'>
                         <div className='flex items-center bg-[#9C0006] p-3 rounded-lg'>
@@ -356,11 +357,21 @@ function page() {
                             </Link>
                         </div>
                     </div>
-
-                    <div className='bg-[#ba272d] mt-6 p-6 rounded-lg'>
-                        <p className='text-2xl text-white font-semibold'>Selamat datang di sistem manajemen buku tamu</p>
-                        <p className='mt-2 text-[#f7bbbd] font-semibold tracking-wide'>Kelola dan Monitor tamu dengan mudah dan efisien</p>
-                    </div>
+<div className='bg-[#ba272d] mt-6 p-6 rounded-lg flex justify-between items-center'>
+    <div className="flex flex-col">
+        <p className='text-2xl text-white font-semibold'>Selamat datang di sistem manajemen buku tamu</p>
+        <p className='mt-2 text-[#f7bbbd] font-semibold tracking-wide'>Kelola dan Monitor tamu dengan mudah dan efisien</p>
+    </div>
+    <div className="flex-shrink-0 absolute right-0 mr-20">
+        <Image 
+            src={IconBukuTamu} 
+            alt="Telkom School Logo" 
+            width={270} 
+            height={270} 
+            className="opacity-70 ml-10"
+        />
+    </div>
+</div>
 
                     <p className='mt-6 text-[#9c9c9e] text-sm'>Terbaru</p>
 
@@ -374,7 +385,7 @@ function page() {
                                     <th className='p-3 text-left'>Hari Tanggal</th>
                                     <th className='p-3 text-left'>Tujuan</th>
                                     <th className='p-3 text-left'>Nama Yang Dikunjungi</th>
-                                    <th className='p-3 text-center'>Keperluan</th>
+                                    <th className='p-3 text-left'>Keperluan</th>
                                     <th className='p-3 text-left'>Status</th>
                                     <th className='p-3 text-left'>Aksi</th>
                                 </tr>
@@ -453,7 +464,7 @@ function page() {
                                                 </td>
                                                 <td style={{ padding: "8px", textAlign: "left" }}>
                                                     <button
-                                                        onClick={() => handleDelete(item.created_at.toString(), item.nama_tamu)}
+                                                        onClick={() => handleDelete(item.id || "", item.nama_tamu)}
                                                         className="bg-red-500 hover:bg-red-700 text-white px-3 py-1 rounded text-xs transition duration-200"
                                                     >
                                                         Hapus
