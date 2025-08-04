@@ -11,10 +11,12 @@ import Bulat from '../assets/svgs/BulatStaff.svg'
 import LingkaranBesar from '../assets/svgs/lingkaranbesarstaf.svg'
 import TelkomLingkaran from '../assets/images/TelkomLingkaran.png'
 import Image from 'next/image';
+import useAuthMiddleware from '../hooks/auth';
 
 function page() {
   // Add state for popup
   const [showPopup, setShowPopup] = useState(true);
+  useAuthMiddleware();
 
   // Add effect to hide popup after 5 seconds
   useEffect(() => {

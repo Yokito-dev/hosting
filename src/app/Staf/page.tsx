@@ -6,6 +6,7 @@ import Image from 'next/image'
 import Link from 'next/link';
 import Swal from "sweetalert2";
 import axios from "axios";
+import useAuthMiddleware from '../hooks/auth';
 
 // Interface untuk data guru dari API
 interface GuruData {
@@ -16,6 +17,7 @@ interface GuruData {
   kehadiran?: string; // Tambahkan properti kehadiran
   alasan_ketidakhadiran?: string; // Tambahkan properti alasan ketidakhadiran
 }
+
 
 // Interface untuk guru yang dikelompokkan berdasarkan unit
 interface GuruPerUnit {
@@ -118,6 +120,7 @@ const testUpdateKehadiran = async (id: number) => {
 // testUpdateKehadiran(1);
 
 function Page() {
+  useAuthMiddleware();
   const [teachers, setTeachers] = useState<Teacher[]>([
     { id: 1, name: 'MUHAMMAD SAAD, S.Pd., M.P.d.', status: 'present', reason: '', unit: 'Kepala Sekolah' }
   ]);
@@ -831,7 +834,7 @@ const setAllTeachersPresent = async () => {
     <div className='bg-[#EBEAF2] min-h-screen'>
       <div className='container mx-auto px-4 py-6'>
         <div className='flex justify-between items-center mb-8'>
-          <Link href='/login2'>
+          <Link href='/lobby'>
             <div className='flex items-center hover:text-[#9C0006] transition-colors'>
               <MdOutlineKeyboardArrowLeft className='text-2xl' />
               <span className='text-lg font-semibold'>Info Kehadiran Guru</span>

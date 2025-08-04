@@ -16,10 +16,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useAuth } from "../context/AuthContext";
 import { useRouter } from "next/navigation";
-//import useAuthMiddleware from "../hooks/auth";
+import useAuthMiddleware from "../hooks/auth";
 
 function page() {
-  //useAuthMiddleware();
+  useAuthMiddleware();
   const { user, logout } = useAuth();
   const router = useRouter();
   const [showWarningModal, setShowWarningModal] = useState(false);

@@ -17,6 +17,8 @@ import { IoMdSearch } from "react-icons/io";
 import Swal from "sweetalert2";
 import { FaFileExcel } from "react-icons/fa";
 import * as XLSX from "xlsx";
+import useAuthMiddleware from '../hooks/auth';
+
 
 interface Tamu {
   id: number;
@@ -33,6 +35,7 @@ interface Tamu {
 }
 
 function Page() {
+  useAuthMiddleware();
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [hubinData, setHubinData] = useState<Tamu[]>([]);
   const [data, setData] = useState<Tamu[]>([]);

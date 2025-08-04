@@ -21,6 +21,7 @@ import { IoMdSearch } from "react-icons/io";
 import { FaTelegramPlane } from "react-icons/fa";
 import Swal from "sweetalert2";
 
+
 interface Tamu {
     id?: string;
     nama_tamu: string;
@@ -35,6 +36,8 @@ interface Tamu {
 }
 
 function page() {
+    useAuthMiddleware();
+    
     const [searchTerm, setSearchTerm] = useState<string>('');
     const { user, logout } = useAuth();
     const router = useRouter();
@@ -318,7 +321,7 @@ function page() {
                         <Link href='/akuntelegram'>
                             <div className='flex items-center p-3 mt-2 hover:bg-[#9C0006] rounded-lg cursor-pointer'>
                                 <span className="text-[#d28c8f] text-xl"><FaTelegramPlane /></span>
-                                <p className='text-[#e09ea0] ml-4 text-sm'>Akun Telegram Guru</p>
+                                <p className='text-[#e09ea0] ml-4 text-sm'>Akun Telegram</p>
                             </div>
                         </Link>
                         <div

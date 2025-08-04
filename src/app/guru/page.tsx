@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, use } from 'react';
 import axios from 'axios';
 import Image from 'next/image';
 import { MdOutlineKeyboardArrowLeft } from "react-icons/md";
@@ -17,6 +17,7 @@ import { IoMdSearch } from "react-icons/io";
 import Swal from "sweetalert2";
 import { FaFileExcel } from "react-icons/fa";
 import * as XLSX from "xlsx";
+import useAuthMiddleware from '../hooks/auth';
 
 interface Tamu {
   id: number;
@@ -33,6 +34,7 @@ interface Tamu {
 }
 
 function Page() {
+  useAuthMiddleware(); // Memastikan pengguna sudah login
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [guruData, setGuruData] = useState<Tamu[]>([]);
   const [data, setData] = useState<Tamu[]>([]);

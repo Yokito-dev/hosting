@@ -49,7 +49,7 @@ function page() {
               src={bulatlkanan}
               className="ml-[90px] mt-[-70px] mb-10"
             />
-            <p className="ml-[130px] text-[#ce6b6f]">Dibuat Oleh ConverLab</p>
+            <p className="ml-[130px] text-white opacity-60">Dibuat Oleh ConverLab</p>
           </div>
         </div>
         <Image

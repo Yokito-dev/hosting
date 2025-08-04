@@ -16,6 +16,7 @@ import { IoMdSearch } from "react-icons/io";
 import Swal from "sweetalert2";
 import { FaFileExcel } from "react-icons/fa";
 import * as XLSX from "xlsx";
+import useAuthMiddleware from '../hooks/auth';
 
 interface Tamu {
   id: number;
@@ -38,6 +39,7 @@ interface TujuanData {
 }
 
 function Page() {
+  useAuthMiddleware();
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [data, setData] = useState<Tamu[]>([]);
   const [tujuanList, setTujuanList] = useState<TujuanData[]>([]);
@@ -362,7 +364,7 @@ function Page() {
   return (
     <div className='bg-[#EBEAF2] min-h-screen overflow-hidden'>
       <div className='flex flex-row'>
-        <nav className='bg-[#BA272D] px-7 py-[359.9px]' style={{ borderRadius: "0px 20px 20px 0px" }}>
+        <nav className='bg-[#BA272D]  px-7 py-[359.9px]' style={{ borderRadius: "0px 20px 20px 0px" }}>
           <Image src={Icon} alt='' width={80} className='absolute mt-[-230px] ml-[-38px]' />
           <Image src={segitiga} alt='' className='absolute mt-[-300px] ml-[-27px]' />
           <div className='absolute'>

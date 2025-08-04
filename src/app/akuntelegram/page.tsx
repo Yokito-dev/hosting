@@ -15,6 +15,7 @@ import statistik from "../assets/svgs/LogoStatistik.svg";
 import keluar from "../assets/svgs/LogoKeluar.svg";
 import Home from "../assets/svgs/LogoHomeAbu.svg";
 import Swal from "sweetalert2";
+import useAuthMiddleware from "../hooks/auth";
 
 interface GuruTelegram {
   id?: string;
@@ -26,6 +27,7 @@ interface GuruTelegram {
 
 // Change the function name to start with uppercase (React component convention)
 function Page() {
+  useAuthMiddleware(); // Ensure this is called to check authentication
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [guruData, setGuruData] = useState<GuruTelegram[]>([]);
   const [showModal, setShowModal] = useState<boolean>(false);
@@ -256,7 +258,7 @@ function Page() {
             <Link href='/dashboard'>
               <p className='flex text-[20px] items-center'>
                 <MdOutlineKeyboardArrowLeft />
-                <span className='text-lg font-semibold'>Akun Telegram Guru</span>
+                <span className='text-lg font-semibold'>Akun Telegram </span>
               </p>
             </Link>
             <div className="flex items-center space-x-4 mr-10">
@@ -291,7 +293,7 @@ function Page() {
                 setShowModal(true);
               }}
             >
-              <FaPlus className='mr-2' size={14} /> Tambah Data Guru Telegram
+              <FaPlus className='mr-2' size={14} /> Tambah Data Telegram
             </button>
             
             <button

@@ -19,6 +19,7 @@ import { FaSync } from "react-icons/fa";
 import Image from 'next/image'
 import Link from 'next/link';
 import Swal from "sweetalert2";
+import useAuthMiddleware from "../hooks/auth";
 
 interface Pengguna {
   id: number;
@@ -33,6 +34,7 @@ interface Pengguna {
 }
 
 function Page() {
+  useAuthMiddleware();
   const [pengguna, setPengguna] = useState<Pengguna[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
