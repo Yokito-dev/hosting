@@ -383,77 +383,82 @@ Ada pengunjung yang ingin menemui Anda:
   };
 
   // Update the handleChange function with auto-selection for Kepala Sekolah
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    
-    // Validasi guru tersedia jika mencoba memilih guru
-    if (name === 'nama_yang_dikunjungi' && value) {
-      const status = guruStatus[value];
-      
-      if (status === 'sick' || status === 'permission') {
-        const statusMsg = status === 'sick' ? 'sedang sakit' : 
-                         `sedang izin${guruReasons[value] ? ': ' + guruReasons[value] : ''}`;
-        
-        setErrorMsg(`${value} ${statusMsg} dan tidak dapat dikunjungi. Silakan pilih guru lain.`);
-        setShowNotification(true);
-        setTimeout(() => setShowNotification(false), 3000);
-        return; // Jangan update state jika guru tidak tersedia
-      }
+  // Add missing handleChange function that updates formData and handles unit selection
+  // Fix 3: Improve handleChange to handle new units
+  const handleChange = (
+  e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+) => {
+  const { name, value } = e.target;
+
+  let newValue: string = value;
+
+  // ===========================================
+  // 1. FORMAT KHUSUS UNTUK NAMA TAMU
+  // ===========================================
+  if (name === "nama_tamu") {
+    if (typeof newValue === "string") {
+      // Hilangkan angka / simbol
+      newValue = newValue.replace(/[^A-Za-z\s]/g, "");
+
+      // Kapital setiap awal kata
+      // Semua huruf menjadi kapital
+newValue = newValue.toUpperCase();
     }
-    
-    setFormData(prev => ({
+  }
+
+  // ===========================================
+  // 2. VALIDASI GURU (HARUS sebelum update state)
+  // ===========================================
+  if (name === "nama_yang_dikunjungi" && value) {
+    const status = guruStatus[value];
+
+    if (status === "sick" || status === "permission") {
+      const statusMsg =
+        status === "sick"
+          ? "sedang sakit"
+          : `sedang izin${guruReasons[value] ? ": " + guruReasons[value] : ""}`;
+
+      setErrorMsg(
+        `${value} ${statusMsg} dan tidak dapat dikunjungi. Silakan pilih guru lain.`
+      );
+      setShowNotification(true);
+      setTimeout(() => setShowNotification(false), 3000);
+
+      return; // stop karena guru tidak bisa dikunjungi
+    }
+  }
+
+  // ===========================================
+  // 3. UPDATE STATE UTAMA (UNIVERSAL)
+  // ===========================================
+  setFormData((prev) => ({
+    ...prev,
+    [name]: newValue, // penting: pakai newValue, bukan value
+  }));
+
+  // ===========================================
+  // 4. LOGIKA KETIKA TUJUAN BERUBAH
+  // ===========================================
+  if (name === "tujuan") {
+    // reset guru yang dipilih
+    setFormData((prev) => ({
       ...prev,
-      [name]: value
+      nama_yang_dikunjungi: "",
     }));
-    
-    // Ketika tujuan (unit) berubah, perbarui daftarGuru dengan guru list untuk unit tersebut
-    if (name === 'tujuan') {
-      // Reset nama yang dikunjungi first
-      setFormData(prev => ({
-        ...prev,
-        nama_yang_dikunjungi: '' // Reset selected guru ketika unit berubah
-      }));
-      
-      // Set daftar guru untuk unit yang dipilih
-      if (value) {
-        console.log(`Unit dipilih: ${value}, memperbarui daftar guru`);
-        
-        if (guruPerUnit[value]) {
-          console.log(`Ditemukan ${guruPerUnit[value].length} guru untuk unit ${value}`);
-          setDaftarGuru(guruPerUnit[value]);
-          
-          // Auto-select Muhammad Saad for Kepala Sekolah unit
-          if (value === "Kepala Sekolah") {
-            const kepalaNama = "MUHAMMAD SAAD, S.Pd., M.P.d.";
-            const status = guruStatus[kepalaNama] || 'present';
-            
-            // Only auto-select if available
-            if (status === 'present') {
-              setTimeout(() => {
-                setFormData(prev => ({
-                  ...prev,
-                  nama_yang_dikunjungi: kepalaNama
-                }));
-              }, 100); // Small delay to ensure daftarGuru is updated first
-            } else {
-              // Show notification that the kepala sekolah is not available
-              const statusMsg = status === 'sick' ? 'sedang sakit' : 
-                              `sedang izin${guruReasons[kepalaNama] ? ': ' + guruReasons[kepalaNama] : ''}`;
-              
-              setErrorMsg(`Kepala Sekolah (${kepalaNama}) ${statusMsg} dan tidak dapat dikunjungi saat ini.`);
-              setShowNotification(true);
-              setTimeout(() => setShowNotification(false), 3000);
-            }
-          }
-        } else {
-          console.log(`Tidak ada guru untuk unit ${value}`);
-          setDaftarGuru([]);
-        }
+
+    // Update daftar guru sesuai unit
+    if (newValue) {
+      if (guruPerUnit[newValue]) {
+        setDaftarGuru(guruPerUnit[newValue]);
       } else {
         setDaftarGuru([]);
       }
+    } else {
+      setDaftarGuru([]);
     }
-  };
+  }
+};
+
 
   // Add functions for input focus handling
   const handleFocus = (name: string) => {
@@ -514,7 +519,7 @@ Ada pengunjung yang ingin menemui Anda:
 
         {/* Form Container */}
         <div className="flex-1 relative z-20">
-          <Link href="/">
+          <Link href="/" className="p-3 inline-block w-fit">
             <div className="p-3">
               <button className="text-[#d62b4e] text-sm">&lt; Kembali</button>
             </div>
